@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Platform</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --text: #1e293b;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: auto; }
+        
+        /* Header & Forms */
+        header { text-align: center; margin-bottom: 40px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        
+        input, textarea { 
+            width: 100%; padding: 12px; margin: 10px 0; 
+            border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box;
+        }
+
+        button { 
+            background: var(--primary); color: white; border: none; 
+            padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600;
+        }
+
+        button:hover { opacity: 0.9; }
+
+        /* Blog Post Styling */
+        .post { border-left: 5px solid var(--primary); }
+        .post-title { margin-top: 0; color: var(--primary); }
+        .post-content { white-space: pre-wrap; margin-bottom: 20px; }
+        
+        /* Comments Section */
+        .comment-section { background: #f1f5f9; padding: 15px; border-radius: 8px; margin-top: 20px; }
+        .comment-item { border-bottom: 1px solid #e2e8f0; padding: 8px 0; font-size: 0.9em; }
+        .comment-item:last-child { border: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1> Blog Platform</h1>
+        <p>Create, Share, and Interact</p>
+    </header>
+
+    <div class="card">
+        <h3>Create a New Post</h3>
+        <input type="text" id="postTitle" placeholder="Enter post title...">
+        <textarea id="postContent" rows="4" placeholder="What's on your mind?"></textarea>
+        <button onclick="savePost()">Publish Post</button>
+    </div>
+
+    <div id="blogFeed"></div>
+</div>
+
+<script>
+    // --- DATABASE LOGIC (LocalStorage) ---
+    // This functions as our database, saving data to the browser's memory
+    let db = JSON.parse(localStorage.getItem('thiranex_blogs')) || [];
+
+    function updateDB() {
+        localStorage.setItem('thiranex_blogs', JSON.stringify(db));
+        renderPosts();
+    }
+
+    // --- CRUD OPERATIONS ---
+
+    // CREATE
+    function savePost() {
+        const title = document.getElementById('postTitle').value;
+        const content = document.getElementById('postContent').value;
+
+        if (!title || !content) return alert("Please fill in both fields!");
+
+        const newPost = {
+            id: Date.now(),
+            title: title,
+            content: content,
+            comments: []
+        };
+
+        db.unshift(newPost); // Add to the start of the array
+        updateDB();
+        
+        // Clear inputs
+        document.getElementById('postTitle').value = '';
+        document.getElementById('postContent').value = '';
+    }
+
+    // DELETE
+    function deletePost(id) {
+        db = db.filter(post => post.id !== id);
+        updateDB();
+    }
+
+    // ADD COMMENT
+    function addComment(postId) {
+        const commentInput = document.getElementById(input-${postId});
+        if (!commentInput.value) return;
+
+        const post = db.find(p => p.id === postId);
+        post.comments.push(commentInput.value);
+        
+        updateDB();
+    }
+
+    // --- RENDERING (Frontend) ---
+    function renderPosts() {
+        const feed = document.getElementById('blogFeed');
+        feed.innerHTML = '';
+
+        db.forEach(post => {
+            const postElement = document.createElement('div');
+            postElement.className = 'card post';
+            postElement.innerHTML = `
+                <h2 class="post-title">${post.title}</h2>
+                <p class="post-content">${post.content}</p>
+                <button style="background: #ef4444; font-size: 12px;" onclick="deletePost(${post.id})">Delete Post</button>
+
+                <div class="comment-section">
+                    <h4>Comments (${post.comments.length})</h4>
+                    <div id="comments-${post.id}">
+                        ${post.comments.map(c => <div class="comment-item">${c}</div>).join('')}
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 15px;">
+                        <input type="text" id="input-${post.id}" placeholder="Write a comment..." style="margin: 0;">
+                        <button onclick="addComment(${post.id})">Reply</button>
+                    </div>
+                </div>
+            `;
+            feed.appendChild(postElement);
+        });
+    }
+
+    // Initial Load
+    renderPosts();
+</script>
+
+</body>
+</html>
